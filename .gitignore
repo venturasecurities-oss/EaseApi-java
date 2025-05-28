@@ -1,0 +1,23 @@
+# Ignore Gradle project-specific cache directory
+.gradle
+.conda
+
+# Ignore Gradle build output directory
+build/
+bin/
+out/
+*.iml
+.idea/
+*.log
+*.hprof
+*.swp
+*.swo
+*.class
+*.jar
+*.war
+*.ear
+*.zip
+.DS_Store
+.vscode/settings.json
+.DS_Store
+.DS_Store?
