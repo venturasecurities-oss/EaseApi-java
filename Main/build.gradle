@@ -1,0 +1,39 @@
+plugins {
+    id 'application' // Plugin for building an executable application
+}
+
+repositories {
+    mavenCentral() // Use Maven Central repository for dependencies
+}
+
+dependencies {
+    // Unit testing framework
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.9.1'
+
+    // JSON library for handling JSON objects
+    implementation 'org.json:json:20240303'
+    
+
+    // TinyLog for logging (API and implementation)
+    implementation 'org.tinylog:tinylog-api:2.7.0'
+    implementation 'org.tinylog:tinylog-impl:2.7.0'
+
+    // EaseApi project dependency
+    implementation project(':EaseApi')
+}
+
+application {
+    // The main class to be run when executing the application
+    mainClass = 'com.venturasecurities.RunApis'
+}
+
+tasks.named('test') {
+    useJUnitPlatform() // Use JUnit Platform for running tests
+}
+
+java {
+    toolchain {
+        // Specify Java version 21 for compiling the project
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
