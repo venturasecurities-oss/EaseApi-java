@@ -43,6 +43,7 @@ public class EaseApiTicker {
     private boolean connected = false;
     private boolean connecting = false;
 
+    private boolean autoReconnectEnabled = true;
     private int reconnectAttempts = 0;
     private int maxReconnectAttempts = 5;
     private long reconnectInterval = 1000; // 1 second in milliseconds
@@ -53,30 +54,6 @@ public class EaseApiTicker {
     private final Map<String, Set<String>> subscriptions = new ConcurrentHashMap<>();
 
     // Listener Callbacks
-    public interface OnConnect {
-        void onConnect(EaseApiTicker ticker, JSONObject response);
-    }
-
-    public interface OnTicks {
-        void onTicks(EaseApiTicker ticker, JSONObject ticks);
-    }
-
-    public interface OnClose {
-        void onClose(EaseApiTicker ticker, int code, String reason);
-    }
-
-    public interface OnError {
-        void onError(EaseApiTicker ticker, Throwable error);
-    }
-
-    public interface OnReconnect {
-        void onReconnect(EaseApiTicker ticker, int attempt);
-    }
-
-    public interface OnNoReconnect {
-        void onNoReconnect(EaseApiTicker ticker);
-    }
-
     public OnConnect onConnect;
     public OnTicks onTicks;
     public OnClose onClose;
@@ -85,7 +62,7 @@ public class EaseApiTicker {
     public OnNoReconnect onNoReconnect;
 
     /**
-     * Initialize EaseApiTicker.
+     * Initialize EaseApiTicker using positional parameters.
      *
      * @param appKey    Application Key
      * @param clientId  Client ID
@@ -96,6 +73,33 @@ public class EaseApiTicker {
         this.clientId = clientId != null ? clientId : "";
         this.authToken = authToken != null ? authToken : "";
 
+        initClient();
+    }
+
+    /**
+     * Initialize EaseApiTicker using a parameter map.
+     *
+     * @param params Map containing "app_key", "client_id", and "authorization" or "auth_token"
+     */
+    public EaseApiTicker(Map<String, String> params) {
+        if (params != null) {
+            this.appKey = params.getOrDefault("app_key", "");
+            this.clientId = params.getOrDefault("client_id", "");
+            String token = params.get("auth_token");
+            if (token == null) {
+                token = params.getOrDefault("authorization", "");
+            }
+            this.authToken = token;
+        } else {
+            this.appKey = "";
+            this.clientId = "";
+            this.authToken = "";
+        }
+
+        initClient();
+    }
+
+    private void initClient() {
         this.okHttpClient = new OkHttpClient.Builder()
                 .pingInterval(30, TimeUnit.SECONDS)
                 .build();
@@ -135,6 +139,28 @@ public class EaseApiTicker {
         }
 
         this.wsUrl = this.marketDataUrl;
+    }
+
+    /**
+     * Configure auto-reconnect settings.
+     *
+     * @param enable       Enable or disable auto-reconnect
+     * @param maxAttempts  Maximum reconnect attempts
+     * @param intervalMs   Reconnect interval in milliseconds
+     */
+    public void setEnableAutoReconnect(boolean enable, int maxAttempts, long intervalMs) {
+        this.autoReconnectEnabled = enable;
+        this.maxReconnectAttempts = maxAttempts;
+        this.reconnectInterval = intervalMs;
+    }
+
+    /**
+     * Enable or disable auto-reconnect with default settings.
+     *
+     * @param enable Enable or disable auto-reconnect
+     */
+    public void setEnableAutoReconnect(boolean enable) {
+        this.autoReconnectEnabled = enable;
     }
 
     /**
@@ -197,7 +223,9 @@ public class EaseApiTicker {
                     onError.onError(EaseApiTicker.this, t);
                 }
 
-                handleReconnect();
+                if (autoReconnectEnabled) {
+                    handleReconnect();
+                }
             }
 
             @Override
@@ -214,12 +242,18 @@ public class EaseApiTicker {
                     onClose.onClose(EaseApiTicker.this, code, reason);
                 }
 
-                handleReconnect();
+                if (autoReconnectEnabled) {
+                    handleReconnect();
+                }
             }
         });
     }
 
     private synchronized void handleReconnect() {
+        if (!this.autoReconnectEnabled) {
+            return;
+        }
+
         if (this.reconnectAttempts >= this.maxReconnectAttempts) {
             if (this.onNoReconnect != null) {
                 this.onNoReconnect.onNoReconnect(this);
@@ -292,7 +326,7 @@ public class EaseApiTicker {
         List<String> tokenList = new ArrayList<>();
         for (String t : tokens) {
             if (t != null) {
-                tokenList.add(t.toString());
+                tokenList.add(t);
             }
         }
 
@@ -332,7 +366,7 @@ public class EaseApiTicker {
         List<String> tokenList = new ArrayList<>();
         for (String t : tokens) {
             if (t != null) {
-                tokenList.add(t.toString());
+                tokenList.add(t);
             }
         }
 
