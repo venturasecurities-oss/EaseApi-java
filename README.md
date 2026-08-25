@@ -11,14 +11,11 @@
 - 📊 Real-time order execution
 - 💼 Portfolio management
 - 📈 Market data access
+- ⚡ WebSocket client for real-time market data & order status updates
 - 🔄 Order modification and cancellation
 - 📱 User profile management
 
 ## 📦 Installation
-
-> 🔜 Coming Soon! The EaseAPI SDK will be available on Maven Central shortly.
-> 
-> Once published, you'll be able to install it using:
 
 ### Gradle
 
@@ -35,8 +32,6 @@ implementation 'com.venturasecurities.easeapi:ventura-easeapi:1.0.0'
     <version>1.0.0</version>
 </dependency>
 ```
-
-> ⭐️ Star this repository to get notified when we publish the SDK!
 
 ## 🚀 Quick Start
 
@@ -71,6 +66,37 @@ easeapi.setAuthToken(authResponse.getString("auth_token"));
 easeapi.setRefreshToken(authResponse.getString("refresh_token"));
 ```
 
+## ⚡ WebSocket Ticker Usage
+
+Subscribe to real-time market data ticks and order status updates via `EaseApiTicker`.
+
+```java
+import com.venturasecurities.easeapi.ticker.EaseApiTicker;
+import java.util.Arrays;
+
+public class TickerExample {
+    public static void main(String[] args) {
+        EaseApiTicker ticker = new EaseApiTicker("YOUR_APP_KEY", "YOUR_CLIENT_ID", "YOUR_AUTH_TOKEN");
+
+        ticker.setOnConnectListener((client, response) -> {
+            System.out.println("WebSocket Connected!");
+            ticker.subscribe(Arrays.asList("2885", "15"), EaseApiTicker.EXCHANGE_NSE);
+        });
+
+        ticker.setOnTicksListener((client, ticks) -> {
+            System.out.println("Tick data: " + ticks.toString(2));
+        });
+
+        ticker.setOnErrorListener((client, error) -> {
+            System.err.println("Error: " + error.getMessage());
+        });
+
+        // Connect to Market Data WebSocket endpoint
+        ticker.connect();
+    }
+}
+```
+
 ## 💡 Usage Examples
 
 ### 👤 Get User Profile
@@ -100,20 +126,13 @@ System.out.println(orderResponse.toString(2));
 
 For detailed API documentation and more examples:
 - [EaseAPI Documentation](https://easeapi.venturasecurities.com/docs)
-- [Sample Code](src/main/java/com/venturasecurities/RunApis.java)
+- [Sample Code](Main/src/main/java/com/venturasecurities/RunApis.java)
+- [WebSocket Sample Code](Main/src/main/java/com/venturasecurities/RunWebSocket.java)
 
 ## 🧪 Running Examples
 
-### Unix-based systems
-
 ```bash
 ./gradlew run
-```
-
-### Windows systems
-
-```bash
-gradlew run
 ```
 
 ## 📄 License
