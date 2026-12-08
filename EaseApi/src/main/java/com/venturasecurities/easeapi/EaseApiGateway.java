@@ -62,10 +62,24 @@ public class EaseApiGateway {
      *                       If set requests won't throw SSLError.
      */
     public EaseApiGateway(String appKey, boolean disableSSL, boolean enableDebugLog) {
+        this(appKey, disableSSL, enableDebugLog, false);
+    }
+
+    /**
+     * Initialize a new EaseApi Connect client instance.
+     *
+     * @param appKey         - the key issued to you
+     * @param disableSSL     - `disable_ssl` disables the SSL verification while making a request.
+     * @param enableDebugLog - if set to true, will serialize and print requests and responses to stdout.
+     * @param enableIpv6     - allow IPv6 connections. Defaults to false, so the client
+     *                       connects over IPv4 only. Set to true to let the operating
+     *                       system pick IPv4 or IPv6 (dual stack).
+     */
+    public EaseApiGateway(String appKey, boolean disableSSL, boolean enableDebugLog, boolean enableIpv6) {
         this.appKey = appKey;
         DISABLE_SSL = disableSSL;
         ENABLE_LOGGING = enableDebugLog;
-        requestHandler = new RequestHandler();
+        requestHandler = new RequestHandler(enableIpv6);
         this.client = disableSSL ? getUnsafeOkHttpClient() : new OkHttpClient();
     }
 
