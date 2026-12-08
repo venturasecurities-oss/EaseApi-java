@@ -20,7 +20,7 @@
 ### Gradle
 
 ```gradle
-implementation 'com.venturasecurities.easeapi:ventura-easeapi:1.0.0'
+implementation 'com.venturasecurities.easeapi:ventura-easeapi:1.1.0'
 ```
 
 ### Maven
@@ -29,9 +29,34 @@ implementation 'com.venturasecurities.easeapi:ventura-easeapi:1.0.0'
 <dependency>
     <groupId>com.venturasecurities.easeapi</groupId>
     <artifactId>ventura-easeapi</artifactId>
-    <version>1.0.0</version>
+    <version>1.1.0</version>
 </dependency>
 ```
+
+## 🌐 IPv4 / IPv6 Connections
+
+Connections are **IPv4 only by default**, so the SDK behaves the same on
+dual-stack and IPv4-only machines. To let the operating system pick IPv4 or
+IPv6 (dual stack), pass `enableIpv6 = true`:
+
+```java
+// HTTP APIs (default: IPv4 only)
+EaseApiGateway easeapi = new EaseApiGateway("YOUR_APP_KEY", false, false, true);
+
+// WebSocket / ticker (default: IPv4 only)
+EaseApiTicker ticker = new EaseApiTicker(APP_KEY, CLIENT_ID, AUTH_TOKEN, true);
+
+// or, with a parameter map
+Map<String, String> params = new HashMap<>();
+params.put("app_key", APP_KEY);
+params.put("client_id", CLIENT_ID);
+params.put("authorization", AUTH_TOKEN);
+params.put("enable_ipv6", "true");
+EaseApiTicker tickerFromMap = new EaseApiTicker(params);
+```
+
+You only need this if your machine or network reaches the API over IPv6 (for
+example an IPv6-only/NAT64 network, or DNS that returns only AAAA records).
 
 ## 🚀 Quick Start
 

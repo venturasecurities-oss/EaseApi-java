@@ -34,15 +34,27 @@ import okhttp3.logging.HttpLoggingInterceptor;
 public class RequestHandler {
 
     private OkHttpClient client;
-    private String USER_AGENT = "EaseApi-java/1.0.0";
+    private final boolean enableIpv6;
+    private String USER_AGENT = "EaseApi-java/1.1.0";
 
     // Declare the headers map to store key-value pairs for headers
     private Map<String, String> headers = new HashMap<>();
 
     public RequestHandler() {
-        
+        this(false);
+    }
+
+    /**
+     * @param enableIpv6 - when false (default) requests are made over IPv4 only.
+     */
+    public RequestHandler(boolean enableIpv6) {
+        this.enableIpv6 = enableIpv6;
+
         OkHttpClient.Builder builder = new OkHttpClient.Builder();
         builder.connectTimeout(10000, TimeUnit.MILLISECONDS);
+        if (!enableIpv6) {
+            builder.dns(new Ipv4Dns());
+        }
 
         HttpLoggingInterceptor logging = new HttpLoggingInterceptor();
         logging.setLevel(HttpLoggingInterceptor.Level.BODY);
@@ -87,6 +99,9 @@ public class RequestHandler {
             builder.hostnameVerifier((hostname, session) -> true); // Bypass hostname verification
 
             builder.connectTimeout(10000, TimeUnit.MILLISECONDS);
+            if (!enableIpv6) {
+                builder.dns(new Ipv4Dns());
+            }
 
             HttpLoggingInterceptor logging = new HttpLoggingInterceptor();
             logging.setLevel(HttpLoggingInterceptor.Level.BODY);

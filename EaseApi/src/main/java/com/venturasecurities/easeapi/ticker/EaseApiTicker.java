@@ -5,6 +5,8 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.venturasecurities.easeapi.http.Ipv4Dns;
+
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
@@ -39,6 +41,7 @@ public class EaseApiTicker {
 
     private OkHttpClient okHttpClient;
     private WebSocket webSocket;
+    private boolean enableIpv6 = false;
 
     private boolean connected = false;
     private boolean connecting = false;
@@ -69,9 +72,24 @@ public class EaseApiTicker {
      * @param authToken Authorization Token
      */
     public EaseApiTicker(String appKey, String clientId, String authToken) {
+        this(appKey, clientId, authToken, false);
+    }
+
+    /**
+     * Initialize EaseApiTicker using positional parameters.
+     *
+     * @param appKey     Application Key
+     * @param clientId   Client ID
+     * @param authToken  Authorization Token
+     * @param enableIpv6 Allow IPv6 connections. Defaults to false, so the client
+     *                   connects over IPv4 only. Set to true to let the operating
+     *                   system pick IPv4 or IPv6 (dual stack).
+     */
+    public EaseApiTicker(String appKey, String clientId, String authToken, boolean enableIpv6) {
         this.appKey = appKey != null ? appKey : "";
         this.clientId = clientId != null ? clientId : "";
         this.authToken = authToken != null ? authToken : "";
+        this.enableIpv6 = enableIpv6;
 
         initClient();
     }
@@ -79,7 +97,8 @@ public class EaseApiTicker {
     /**
      * Initialize EaseApiTicker using a parameter map.
      *
-     * @param params Map containing "app_key", "client_id", and "authorization" or "auth_token"
+     * @param params Map containing "app_key", "client_id", and "authorization" or "auth_token".
+     *               An optional "enable_ipv6" entry allows IPv6 connections.
      */
     public EaseApiTicker(Map<String, String> params) {
         if (params != null) {
@@ -90,6 +109,7 @@ public class EaseApiTicker {
                 token = params.getOrDefault("authorization", "");
             }
             this.authToken = token;
+            this.enableIpv6 = Boolean.parseBoolean(params.getOrDefault("enable_ipv6", "false"));
         } else {
             this.appKey = "";
             this.clientId = "";
@@ -100,9 +120,12 @@ public class EaseApiTicker {
     }
 
     private void initClient() {
-        this.okHttpClient = new OkHttpClient.Builder()
-                .pingInterval(30, TimeUnit.SECONDS)
-                .build();
+        OkHttpClient.Builder builder = new OkHttpClient.Builder()
+                .pingInterval(30, TimeUnit.SECONDS);
+        if (!enableIpv6) {
+            builder.dns(new Ipv4Dns());
+        }
+        this.okHttpClient = builder.build();
 
         this.executorService = Executors.newSingleThreadScheduledExecutor();
 
