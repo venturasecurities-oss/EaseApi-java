@@ -22,3 +22,5 @@ out/
 .vscode/settings.json
 .DS_Store
 .DS_Store?
+# Local notes
+CONTEXT.md
